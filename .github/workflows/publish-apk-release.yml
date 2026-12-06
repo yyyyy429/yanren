@@ -1,0 +1,62 @@
+name: Publish Android APK Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example v1.0.0"
+        required: true
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build daily smoking tracker
+        working-directory: daily-tracker
+        run: gradle assembleDebug
+      - name: Prepare tracker APK
+        run: cp daily-tracker/app/build/outputs/apk/debug/*.apk "每日吸烟记录.apk"
+      - name: Extract and build roguelike game
+        run: |
+          unzip -t "烟人玩纸大冒险_安卓工程.zip"
+          unzip -o "烟人玩纸大冒险_安卓工程.zip" -d .
+          cat > "烟人玩纸大冒险_安卓工程/app/build.gradle" <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.yanren.game'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.yanren.game'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+          cd "烟人玩纸大冒险_安卓工程"
+          gradle assembleDebug
+          cd ..
+          cp "烟人玩纸大冒险_安卓工程/app/build/outputs/apk/debug/"*.apk "互联网幸存者_V40.apk"
+      - name: Publish release with both APKs
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version || github.ref_name }}
+          target_commitish: main
+          name: ${{ inputs.version || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            每日吸烟记录.apk
+            互联网幸存者_V40.apk
