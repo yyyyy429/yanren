@@ -1,94 +1,48 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101827">
-<title>每日吸烟记录</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101827">
+<title>每日吸烟记录 V2</title>
 <style>
-:root{--bg:#0b1220;--panel:#151f30;--panel2:#1b2940;--text:#f3f6fb;--muted:#9aa9bd;--accent:#ffb454;--green:#65d6a3;--red:#ff7474}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111d31,#090f1b 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 15px 40px}
-main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}.top small{color:var(--muted)}h1{font-size:25px;margin:0}.date{font-size:13px;color:var(--muted);margin-top:5px}
-.card{background:var(--panel);border:1px solid #26364e;border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 10px 25px #0002}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:15px;padding:14px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:30px;margin-top:5px}.unit{font-size:14px;color:var(--muted);font-weight:500}
-.hero{text-align:center;padding:22px 16px}.hero .number{font-size:64px;font-weight:800;line-height:1.2}.hero p{color:var(--muted);margin:6px 0 18px}
-button{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;color:#111827;background:var(--accent)}
-.add{width:100%;font-size:19px;padding:17px;border-radius:16px;box-shadow:0 6px 18px #ffb45433}.actions{display:flex;gap:9px;margin-top:10px}.actions button{flex:1;background:#29384e;color:var(--text);font-size:13px}.actions .danger{color:#ffaaaa}
-h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #26364e}.row:last-child{border:0}
-input{width:100%;background:#0e1726;border:1px solid #33445d;border-radius:11px;padding:12px;color:var(--text);font-size:16px;margin-top:6px}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0}
-.smallbtn{padding:8px 11px;font-size:12px;background:#29384e;color:var(--text)}
-.barwrap{height:10px;background:#29384e;border-radius:20px;overflow:hidden;margin-top:9px}.bar{height:100%;background:linear-gradient(90deg,#ffb454,#ff7e62);border-radius:20px;width:0}
-.history{max-height:310px;overflow:auto}.entry{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #26364e}.entry:last-child{border:0}.entry b{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}
-canvas{width:100%;height:160px;display:block}
-footer{text-align:center;color:#718198;font-size:12px;margin:22px 0}
-</style>
-</head>
-<body>
-<main>
- <div class="top"><div><h1>🚬 每日吸烟记录</h1><div class="date" id="todayText"></div></div><button class="smallbtn" onclick="document.getElementById('settings').scrollIntoView({behavior:'smooth'})">设置</button></div>
- <section class="card hero">
-  <div class="muted">今天已经抽了</div><div class="number" id="todayCount">0</div><div class="muted">支香烟</div>
-  <p id="goalText">还没有设置每日目标</p>
-  <button class="add" onclick="addOne()">＋ 记录一支</button>
-  <div class="actions"><button onclick="addCustom()">自定义数量</button><button onclick="undoLast()">撤销上次</button></div>
- </section>
- <section class="stats">
-  <div class="stat"><span>昨天</span><strong id="yesterday">0 <i class="unit">支</i></strong></div>
-  <div class="stat"><span>本月累计</span><strong id="month">0 <i class="unit">支</i></strong></div>
-  <div class="stat"><span>累计记录</span><strong id="total">0 <i class="unit">支</i></strong></div>
-  <div class="stat"><span>本月估算花费</span><strong id="cost">¥0</strong></div>
- </section>
- <section class="card">
-  <h2>🎯 今日目标</h2><div class="row"><span class="muted">今日进度</span><b id="progressLabel">未设置</b></div>
-  <div class="barwrap"><div class="bar" id="progress"></div></div>
- </section>
- <section class="card">
-  <h2>📈 最近 7 天记录</h2><canvas id="chart" width="560" height="180"></canvas><div class="muted">按每天记录的支数统计</div>
- </section>
- <section class="card">
-  <h2>🕒 最近记录</h2><div class="history" id="history"></div>
- </section>
- <section class="card" id="settings">
-  <h2>⚙️ 个人设置</h2>
-  <label>每日目标（支）<input id="goal" type="number" min="0" inputmode="numeric" placeholder="例如：10"></label>
-  <label>每包香烟价格（元）<input id="price" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例如：20"></label>
-  <label>每包支数<input id="perPack" type="number" min="1" inputmode="numeric" value="20"></label>
-  <button onclick="saveSettings()" style="width:100%;margin-top:8px">保存设置</button>
-  <div class="actions"><button onclick="exportCSV()">导出 CSV</button><button class="danger" onclick="clearAll()">清空全部记录</button></div>
-  <p class="muted">数据保存在当前浏览器设备本地，不会自动上传。清除浏览器数据或更换设备可能导致记录丢失，建议定期导出备份。</p>
- </section>
- <footer>记录仅供个人观察与管理 · 数据保存在本机</footer>
-</main>
+:root{--panel:#151f30;--panel2:#1b2940;--text:#f3f6fb;--muted:#9aa9bd;--accent:#ffb454;--green:#65d6a3;--red:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111d31,#090f1b 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px 14px 38px}main{max-width:680px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}h1{font-size:24px;margin:0}.date{font-size:13px;color:var(--muted);margin-top:5px}.card{background:var(--panel);border:1px solid #26364e;border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 10px 25px #0002}
+.hero{text-align:center;padding:22px 16px}.number{font-size:62px;font-weight:800;line-height:1.2}.muted{color:var(--muted);font-size:13px}.hero p{color:var(--muted);margin:7px 0 16px}
+button{border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;color:#111827;background:var(--accent)}button:active{transform:scale(.98)}.add{width:100%;font-size:18px;padding:16px}.actions{display:flex;gap:8px;margin-top:9px}.actions button{flex:1;background:#29384e;color:var(--text);font-size:13px}.smallbtn{padding:8px 11px;font-size:12px;background:#29384e;color:var(--text)}.danger{color:#ffaaaa!important}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:var(--panel2);border-radius:14px;padding:13px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:4px}.unit{font-size:13px;color:var(--muted);font-weight:500}h2{font-size:16px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #26364e}.row:last-child{border:0}
+.barwrap{height:9px;background:#29384e;border-radius:20px;overflow:hidden;margin-top:9px}.bar{height:100%;background:linear-gradient(90deg,#ffb454,#ff7e62);border-radius:20px;width:0}canvas{width:100%;height:170px;display:block}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}.tabs button{padding:10px 4px;background:#29384e;color:var(--muted);font-size:13px}.tabs button.active{background:var(--accent);color:#18202b}.periodnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.periodnav strong{font-size:15px}.periodnav button{padding:8px 12px;background:#29384e;color:var(--text)}
+.history{max-height:330px;overflow:auto}.entry{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26364e}.entry:last-child{border:0}.entry b{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}input{width:100%;background:#0e1726;border:1px solid #33445d;border-radius:10px;padding:11px;color:var(--text);font-size:16px;margin-top:6px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}footer{text-align:center;color:#718198;font-size:12px;margin:20px 0}
+</style></head>
+<body><main>
+<div class="top"><div><h1>🚬 每日吸烟记录</h1><div class="date" id="todayText"></div><div class="muted">V2 · 本地自动保存</div></div><button class="smallbtn" onclick="document.getElementById('settings').scrollIntoView({behavior:'smooth'})">设置</button></div>
+<section class="card hero"><div class="muted">今天已经抽了</div><div class="number" id="todayCount">0</div><div class="muted">支香烟</div><p id="goalText">可以设置每日目标</p><button class="add" onclick="addOne()">＋ 记录一支</button><div class="actions"><button onclick="addCustom()">自定义数量</button><button onclick="undoLast()">撤销上次</button></div></section>
+<section class="stats"><div class="stat"><span>昨天</span><strong id="yesterday">0 <i class="unit">支</i></strong></div><div class="stat"><span>本周累计</span><strong id="weekTotal">0 <i class="unit">支</i></strong></div><div class="stat"><span>本月累计</span><strong id="monthTotal">0 <i class="unit">支</i></strong></div><div class="stat"><span>累计抽烟</span><strong id="allTotal">0 <i class="unit">支</i></strong></div></section>
+<section class="card"><h2>🎯 今日目标</h2><div class="row"><span class="muted">今日进度</span><b id="progressLabel">未设置</b></div><div class="barwrap"><div class="bar" id="progress"></div></div></section>
+<section class="card"><h2>📊 周 / 月 / 年统计</h2><div class="tabs"><button id="tab-week" onclick="setPeriod('week')">周记录</button><button id="tab-month" onclick="setPeriod('month')">月记录</button><button id="tab-year" onclick="setPeriod('year')">年记录</button><button id="tab-day" onclick="setPeriod('day')">日记录</button></div><div class="periodnav"><button onclick="shiftPeriod(-1)">‹ 上一段</button><strong id="periodTitle"></strong><button onclick="shiftPeriod(1)">下一段 ›</button></div><div class="stats"><div class="stat"><span>该周期总支数</span><strong id="periodCount">0</strong></div><div class="stat"><span>日均支数</span><strong id="periodAvg">0</strong></div><div class="stat"><span>估算花费</span><strong id="periodCost">¥0</strong></div><div class="stat"><span>有记录天数</span><strong id="periodDays">0</strong></div></div><canvas id="periodChart" width="620" height="190"></canvas><div class="muted" id="chartCaption">按所选周期统计</div></section>
+<section class="card"><h2>🕒 最近记录</h2><div class="history" id="history"></div></section>
+<section class="card" id="settings"><h2>⚙️ 个人设置</h2><label>每日目标（支）<input id="goal" type="number" min="0" inputmode="numeric" placeholder="例如：10"></label><label>每包香烟价格（元）<input id="price" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例如：20"></label><label>每包支数<input id="perPack" type="number" min="1" inputmode="numeric" value="20"></label><button style="width:100%;margin-top:8px" onclick="saveSettings()">保存设置</button><div class="actions"><button onclick="exportCSV()">导出 CSV</button><button onclick="exportBackup()">备份全部数据</button></div><div class="actions"><button onclick="document.getElementById('importFile').click()">恢复备份</button><button class="danger" onclick="clearAll()">清空全部记录</button></div><input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(event)"><p class="hint">所有记录、设置和统计数据保存在本机，不会自动上传。每天切换日期时只刷新当天显示，不会删除历史。建议定期导出备份；清除 APP 数据或卸载 APP 可能导致本地数据丢失。</p></section>
+<footer>数据仅保存在当前设备 · V2</footer></main>
 <script>
-const KEY='smoking_tracker_v1';
-let data=JSON.parse(localStorage.getItem(KEY)||'{"entries":[],"goal":0,"price":0,"perPack":20}');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
-const dayKey=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const today=dayKey(new Date()), yesterday=dayKey(new Date(Date.now()-86400000));
-const count=key=>data.entries.filter(e=>dayKey(e.time)===key).reduce((s,e)=>s+e.n,0);
-function addOne(){data.entries.push({time:new Date().toISOString(),n:1});save();render()}
-function addCustom(){let n=Number(prompt('这次记录多少支？','1'));if(!Number.isInteger(n)||n<1||n>200)return;data.entries.push({time:new Date().toISOString(),n});save();render()}
-function undoLast(){if(!data.entries.length){alert('还没有记录');return}data.entries.pop();save();render()}
+const KEY='smoking_tracker_v2',OLD_KEY='smoking_tracker_v1';
+function loadData(){try{const v=localStorage.getItem(KEY);if(v){const d=JSON.parse(v);if(d&&Array.isArray(d.entries))return normalize(d)}}catch(e){}try{const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old&&Array.isArray(old.entries)){const migrated=normalize(old);localStorage.setItem(KEY,JSON.stringify(migrated));return migrated}}catch(e){}return normalize({entries:[],goal:0,price:0,perPack:20})}
+function normalize(d){return {entries:(Array.isArray(d.entries)?d.entries:[]).filter(e=>e&&e.time&&Number.isFinite(Number(e.n))&&Number(e.n)>0).map(e=>({time:new Date(e.time).toISOString(),n:Math.floor(Number(e.n))})),goal:Math.max(0,Number(d.goal)||0),price:Math.max(0,Number(d.price)||0),perPack:Math.max(1,Number(d.perPack)||20)}}
+let data=loadData(),period='week',periodOffset=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){alert('保存失败：手机本地存储空间可能不足，请先导出备份。');return false}};
+const pad=n=>String(n).padStart(2,'0');const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const todayKey=()=>dayKey(new Date());const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const count=key=>data.entries.filter(e=>dayKey(e.time)===key).reduce((s,e)=>s+e.n,0);const sumBetween=(a,b)=>data.entries.filter(e=>{const k=dayKey(e.time);return k>=dayKey(a)&&k<=dayKey(b)}).reduce((s,e)=>s+e.n,0);const money=n=> '¥'+(n/data.perPack*data.price).toFixed(2);
+function addOne(){data.entries.push({time:new Date().toISOString(),n:1});save();render()}function addCustom(){const n=Number(prompt('这次记录多少支？','1'));if(!Number.isInteger(n)||n<1||n>200)return;data.entries.push({time:new Date().toISOString(),n});save();render()}function undoLast(){if(!data.entries.length){alert('还没有记录');return}let i=0;for(let j=1;j<data.entries.length;j++)if(data.entries[j].time>data.entries[i].time)i=j;data.entries.splice(i,1);save();render()}
 function saveSettings(){data.goal=Math.max(0,Number(document.getElementById('goal').value)||0);data.price=Math.max(0,Number(document.getElementById('price').value)||0);data.perPack=Math.max(1,Number(document.getElementById('perPack').value)||20);save();render();alert('设置已保存')}
-function deleteEntry(i){if(!confirm('确定删除这条记录吗？'))return;data.entries.splice(i,1);save();render()}
-function clearAll(){if(!confirm('确定清空所有吸烟记录吗？此操作无法撤销。'))return;if(!confirm('再次确认：永久删除全部记录？'))return;data.entries=[];save();render()}
-function exportCSV(){let rows=[['时间','数量(支)'],...data.entries.map(e=>[new Date(e.time).toLocaleString('zh-CN'),e.n])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='吸烟记录.csv';a.click();URL.revokeObjectURL(a.href)}
-function render(){
- document.getElementById('todayText').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
- let t=count(today),y=count(yesterday),m=data.entries.filter(e=>dayKey(e.time).slice(0,7)===today.slice(0,7)).reduce((s,e)=>s+e.n,0),all=data.entries.reduce((s,e)=>s+e.n,0);
- document.getElementById('todayCount').textContent=t;document.getElementById('yesterday').innerHTML=y+' <i class="unit">支</i>';document.getElementById('month').innerHTML=m+' <i class="unit">支</i>';document.getElementById('total').innerHTML=all+' <i class="unit">支</i>';
- let expense=m/data.perPack*data.price;document.getElementById('cost').textContent='¥'+expense.toFixed(1);
- let pct=data.goal?Math.min(100,t/data.goal*100):0;document.getElementById('goalText').textContent=data.goal?`每日目标 ${data.goal} 支 · ${t>data.goal?'已超过目标 '+(t-data.goal)+' 支':'还剩 '+(data.goal-t)+' 支'}`:'可以在下方设置每日目标';
- document.getElementById('progressLabel').textContent=data.goal?`${t} / ${data.goal} 支`:'未设置';document.getElementById('progress').style.width=pct+'%';
- document.getElementById('goal').value=data.goal||'';document.getElementById('price').value=data.price||'';document.getElementById('perPack').value=data.perPack||20;
- let h=document.getElementById('history');let sorted=data.entries.map((e,i)=>({...e,i})).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,60);
- h.innerHTML=sorted.length?sorted.map(e=>`<div class="entry"><div><b>${new Date(e.time).toLocaleDateString('zh-CN')} · ${e.n} 支</b><small>${new Date(e.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div><button class="smallbtn" onclick="deleteEntry(${e.i})">删除</button></div>`).join(''):'<div class="muted">还没有记录，点击上方按钮开始记录。</div>';
- drawChart();
-}
-function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let vals=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);vals.push({label:(d.getMonth()+1)+'/'+d.getDate(),v:count(dayKey(d))})}let max=Math.max(5,...vals.map(x=>x.v));ctx.strokeStyle='#34445b';ctx.fillStyle='#9aa9bd';ctx.font='12px sans-serif';for(let j=0;j<4;j++){let y=18+j*42;ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(w-8,y);ctx.stroke()}let bw=38,gap=(w-48)/7;vals.forEach((o,i)=>{let x=34+i*gap+5,bh=o.v/max*118;ctx.fillStyle='#ffb454';ctx.beginPath();ctx.roundRect(x,h-29-bh,bw,bh,7);ctx.fill();ctx.fillStyle='#dbe4f0';ctx.textAlign='center';ctx.fillText(o.v,x+bw/2,h-34-bh);ctx.fillStyle='#9aa9bd';ctx.fillText(o.label,x+bw/2,h-8)})}
+function deleteEntry(i){if(!confirm('确定删除这条记录吗？'))return;data.entries.splice(i,1);save();render()}function clearAll(){if(!confirm('确定清空所有吸烟记录吗？此操作无法撤销。'))return;if(!confirm('再次确认：永久删除全部记录？'))return;data.entries=[];save();render()}
+function exportCSV(){const rows=[['时间','日期','数量(支)'],...data.entries.map(e=>[new Date(e.time).toLocaleString('zh-CN'),dayKey(e.time),e.n])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');downloadFile(csv,'吸烟记录_V2.csv','text/csv;charset=utf-8')}
+function exportBackup(){downloadFile(JSON.stringify({app:'每日吸烟记录',version:2,exportedAt:new Date().toISOString(),data},null,2),'吸烟记录_V2_备份.json','application/json')}
+function downloadFile(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function importBackup(ev){const file=ev.target.files&&ev.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result),incoming=normalize(obj.data||obj);if(!Array.isArray(incoming.entries))throw Error('格式不正确');if(!confirm('恢复备份将替换当前记录，是否继续？'))return;data=incoming;save();render();alert('备份恢复成功')}catch(e){alert('恢复失败：文件格式不正确')}};reader.readAsText(file);ev.target.value=''}
+function setPeriod(p){period=p;periodOffset=0;renderPeriod()}function shiftPeriod(n){periodOffset+=n;renderPeriod()}
+function getPeriodRange(){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(period==='day'){const d=addDays(base,periodOffset);return {start:d,end:d,title:dayKey(d),days:1}}if(period==='week'){const s=addDays(monday(base),periodOffset*7),e=addDays(s,6);return {start:s,end:e,title:dayKey(s)+' 至 '+dayKey(e),days:7}}if(period==='month'){const d=new Date(base.getFullYear(),base.getMonth()+periodOffset,1),e=new Date(d.getFullYear(),d.getMonth()+1,0);return {start:d,end:e,title:d.getFullYear()+'年'+(d.getMonth()+1)+'月',days:e.getDate()}}const y=base.getFullYear()+periodOffset;return {start:new Date(y,0,1),end:new Date(y,11,31),title:y+'年',days:(new Date(y,11,31)-new Date(y,0,1))/86400000+1}}
+function renderPeriod(){const r=getPeriodRange(),total=sumBetween(r.start,r.end),daily=[];for(let i=0;i<r.days;i++){const d=addDays(r.start,i);daily.push({label:period==='year'?(d.getMonth()+1)+'月':period==='month'?d.getDate()+'日':period==='week'?['一','二','三','四','五','六','日'][i]+'': '当天',v:count(dayKey(d))})}const active=daily.filter(x=>x.v>0).length;document.getElementById('periodTitle').textContent=r.title;document.getElementById('periodCount').textContent=total;document.getElementById('periodAvg').textContent=(total/r.days).toFixed(1);document.getElementById('periodCost').textContent=money(total);document.getElementById('periodDays').textContent=active;['week','month','year','day'].forEach(p=>document.getElementById('tab-'+p).classList.toggle('active',p===period));document.getElementById('chartCaption').textContent=period==='year'?'按月份汇总':period==='month'?'按日期汇总':period==='week'?'按星期汇总':'当天记录';drawChart(daily,period==='year'?12:daily.length)}
+function drawChart(vals,buckets){const c=document.getElementById('periodChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const max=Math.max(5,...vals.map(x=>x.v)),n=vals.length,slot=(w-44)/n,bw=Math.max(4,Math.min(32,slot*.58));ctx.strokeStyle='#34445b';ctx.fillStyle='#9aa9bd';ctx.font='11px sans-serif';for(let j=0;j<4;j++){const y=15+j*43;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(w-6,y);ctx.stroke()}vals.forEach((o,i)=>{const x=30+i*slot+(slot-bw)/2,bh=o.v/max*118;ctx.fillStyle='#ffb454';ctx.beginPath();ctx.roundRect(x,h-28-bh,bw,bh,5);ctx.fill();ctx.fillStyle='#dbe4f0';ctx.textAlign='center';if(n<=14||i%Math.ceil(n/12)===0||i===n-1)ctx.fillText(o.v,x+bw/2,h-33-bh);ctx.fillStyle='#9aa9bd';if(n<=14||i%Math.ceil(n/12)===0||i===n-1)ctx.fillText(o.label,x+bw/2,h-8)})}
+function render(){const now=new Date(),today=todayKey(),yesterday=dayKey(addDays(now,-1)),t=count(today),all=data.entries.reduce((s,e)=>s+e.n,0),ws=monday(now),we=addDays(ws,6),ms=new Date(now.getFullYear(),now.getMonth(),1),me=new Date(now.getFullYear(),now.getMonth()+1,0);document.getElementById('todayText').textContent=now.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});document.getElementById('todayCount').textContent=t;document.getElementById('yesterday').innerHTML=count(yesterday)+' <i class="unit">支</i>';document.getElementById('weekTotal').innerHTML=sumBetween(ws,we)+' <i class="unit">支</i>';document.getElementById('monthTotal').innerHTML=sumBetween(ms,me)+' <i class="unit">支</i>';document.getElementById('allTotal').innerHTML=all+' <i class="unit">支</i>';document.getElementById('goalText').textContent=data.goal?`每日目标 ${data.goal} 支 · ${t>data.goal?'已超过 '+(t-data.goal)+' 支':'还可记录 '+(data.goal-t)+' 支'}`:'可以在设置中填写每日目标';document.getElementById('progressLabel').textContent=data.goal?`${t} / ${data.goal} 支`:'未设置';document.getElementById('progress').style.width=(data.goal?Math.min(100,t/data.goal*100):0)+'%';document.getElementById('goal').value=data.goal||'';document.getElementById('price').value=data.price||'';document.getElementById('perPack').value=data.perPack||20;const sorted=data.entries.map((e,i)=>({...e,i})).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,80);document.getElementById('history').innerHTML=sorted.length?sorted.map(e=>`<div class="entry"><div><b>${new Date(e.time).toLocaleDateString('zh-CN')} · ${e.n} 支</b><small>${new Date(e.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</small></div><button class="smallbtn" onclick="deleteEntry(${e.i})">删除</button></div>`).join(''):'<div class="muted">还没有记录，点击上方按钮开始记录。</div>';renderPeriod()}
+// 日期跨天后自动刷新当天面板，历史数据不会清空。
+let lastDay=todayKey();setInterval(()=>{const k=todayKey();if(k!==lastDay){lastDay=k;render()}},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayKey()!==lastDay){lastDay=todayKey();render()}});window.addEventListener('focus',()=>{if(todayKey()!==lastDay){lastDay=todayKey();render()}});
 render();
-</script>
-</body>
-</html>
+</script></body></html>
